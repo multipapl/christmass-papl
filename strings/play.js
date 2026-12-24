@@ -4,7 +4,7 @@ import { makeBend } from './bend.js';
 import { GLOW, makeStar } from './star.js';
 import { LIGHT } from './salon.js';
 import { makeMagic, makeStars } from './magic.js';
-import { outdoors, sound, wake } from './rustle.js';
+import { music, outdoors, sound, wake } from './rustle.js';
 import { makeWords } from './words.js';
 
 // The game: a little paper star stands on a parcel and its place is at the top of the tree. You help it up, from one real
@@ -463,7 +463,8 @@ export async function makePlay({ scene, camera, tree, lights, decor, ROOM, setPo
     magic.clear();
     lens = camera.fov;
     handOver(far ? 3.6 : 1.9);
-    sound('fold');
+    sound('kindle');
+    music(false);
     tell('goal');
     renderGuide('');
     go('fold');
@@ -571,7 +572,7 @@ export async function makePlay({ scene, camera, tree, lights, decor, ROOM, setPo
         magic.shakeNeedles(wPos.x, wPos.y, wPos.z, 5, 0.06);
       }
     }
-    if (s.event === 'tick') sound('tick', 0);
+    if (s.event === 'tick') sound('tick');
     if (s.event === 'spent' && !s.on.stand) {
       pend.vf -= 1.8;
       magic.shakeNeedles(at.x, at.y, at.z, 6, 0.06);
@@ -751,7 +752,7 @@ export async function makePlay({ scene, camera, tree, lights, decor, ROOM, setPo
           }
         }
         if (arc.good && arc.hit !== prevArcHit && !s.holding && prevArcHit) {
-          sound('tick', 0);
+          sound('tick');
         }
         prevArcHit = arc.good ? arc.hit : null;
         magic.setArc(base, arc, { show: true, charging: s.holding, time, dt });
@@ -889,6 +890,7 @@ export async function makePlay({ scene, camera, tree, lights, decor, ROOM, setPo
       lookFrom(eye, aimPos);
 
       words.greet(clock > 4.6);
+      if (clock > 4.6) music(true);
       tell(clock > 8 ? 'look' : '');
       if (input.hold && !s.was && clock > 5.5) { leave(); return true; }
       s.was = input.hold;
@@ -926,7 +928,8 @@ export async function makePlay({ scene, camera, tree, lights, decor, ROOM, setPo
     gleams.downWave = 0;
     handOver(1.35);
     sound('sweep');
-    sound('open');
+    sound('seat');
+    music();
     place(READ, rules.top.y, 0.092, wPos);
     magic.burst(wPos.x, wPos.y, wPos.z, 38, { speed: 0.6, up: 0.4, life: 1.35, size: 0.018, tone: 1.6 });
     magic.snowBreath(wPos.x, wPos.y - 0.3, wPos.z, 40);
