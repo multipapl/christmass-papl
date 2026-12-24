@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="500" viewBox="0 0 600 500" fill="#f6fbff">
+  <defs>
+    <path id="arm" d="M0 0V-14 M-4-11L0-7 4-11 M-3-6L0-3 3-6 M0-10L-1.4-12 0-15 1.4-12Z"/>
+    <g id="crystal" stroke="#f6fbff" fill="none" stroke-width="1.1" stroke-linecap="round">
+      <path d="M0-5L4.33-2.5V2.5L0 5 -4.33 2.5V-2.5Z"/>
+      <use href="#arm"/><use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/>
+      <use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+    </g>
+    <g id="dust">
+      <circle cx="28" cy="48" r="1.2"/><circle cx="143" cy="72" r=".9"/><circle cx="208" cy="122" r="1.4"/>
+      <circle cx="60" cy="185" r=".65"/><circle cx="72" cy="37" r=".9"/><circle cx="166" cy="13" r=".7"/>
+      <circle cx="17" cy="144" r=".85"/><circle cx="122" cy="157" r="1"/><circle cx="232" cy="25" r=".7"/>
+      <circle cx="45" cy="68" r=".55"/><circle cx="95" cy="94" r="1.5"/><circle cx="126" cy="192" r=".7"/>
+    </g>
+  </defs>
+  <use href="#dust"/><use href="#dust" transform="translate(272 22) rotate(17)"/>
+  <use href="#dust" transform="translate(248 440) rotate(174)"/><use href="#dust" transform="translate(559 481) rotate(181)"/>
+  <use href="#dust" transform="translate(593 12) rotate(75) scale(1.25)" opacity=".65"/>
+  <use href="#dust" transform="translate(38 207) rotate(-12) scale(1.3)" opacity=".45"/>
+  <use href="#crystal" transform="translate(48 110) rotate(17) scale(.73)" opacity=".78"/>
+  <use href="#crystal" transform="translate(357 86) rotate(-8) scale(.45)"/>
+  <use href="#crystal" transform="translate(218 303) rotate(41) scale(.53)"/>
+  <use href="#crystal" transform="translate(451 354) rotate(-22) scale(.84)" opacity=".64"/>
+  <use href="#crystal" transform="translate(122 463) rotate(9) scale(.4)" opacity=".75"/>
+</svg>

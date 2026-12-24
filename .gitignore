@@ -1,0 +1,13 @@
+# Scans and models of others (Megascans, iMeshh, 3D Shaker): their licences do not allow handing them out, so they stay on disk only.
+# Never run `git clean -x` here: it would delete them.
+assets/
+
+.coord/
+strings/publish/dist/
+strings/publish/.kept/
+.wrangler/
+.dev.vars
+node_modules/
+
+# The instruction for the names with its real key
+strings/publish/names-with-key.md

@@ -1,0 +1,15 @@
+// The Christmas card on the owner's own Cloudflare. Files, and worker.js for the names.
+// Publish with: node strings/publish/go.mjs
+{
+  "name": "christmas",
+  "account_id": "fe183ff297042e71fa980e867b2f8cb9",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "main": "worker.js",
+  "assets": { "directory": "dist" },
+  "kv_namespaces": [
+    { "binding": "NAMES", "id": "2df0002df4534ed995c24c8ce3d49423" } // whom the cards are for; the key to it is the secret NAMES_KEY
+  ],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1224", "simple": { "limit": 60, "period": 60 } }]
+}

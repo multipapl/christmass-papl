@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merry Christmas</title>
+<link rel="icon" href="data:,">
+<!-- what a messenger shows under the link; cover/share.jpg is made by cover/share.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="A Christmas card for you">
+<meta property="og:image" content="https://christmas.mykytapapl.workers.dev/cover/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* An old printer's face, as on an engraved card: the display cut for the greeting, the text cut for what has to be read quickly. */
+  @font-face { font-family: 'Caslon Display'; src: url('./fonts/caslon-display.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Caslon'; src: url('./fonts/caslon-text.woff2') format('woff2'); font-display: swap; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07080b; overscroll-behavior: none; }
+  body { position: fixed; inset: 0; } /* a drag must not pull the page itself, as the browsers inside messengers do */
+  #view { display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; opacity: 0; transition: opacity 1.2s ease; }
+  #view:active { cursor: grabbing; }
+  [data-ready] #view { opacity: 1; }
+  /* The street and the snow are separate so the compositor can keep the snow moving during shader compilation. */
+  #load, #greet {
+    position: fixed; inset: 0; text-align: center; color: #fff6e3;
+    display: grid; place-items: center; align-content: center;
+    font: 400 clamp(16px, 2.4vh, 21px)/1.3 'Caslon', Georgia, serif;
+  }
+  #load {
+    z-index: 9; overflow: hidden; padding-bottom: 33dvh;
+    background: #132a45 url('./cover/evening.webp') center bottom / max(100%, 266.67dvh) 100% no-repeat;
+    transform-origin: 50% 100%;
+    transition: opacity 1.1s ease-in-out, transform 1.1s ease-in, visibility 0s 1.1s;
+  }
+  #load::before, #load::after {
+    --drop: 500px; content: ''; position: absolute; z-index: -1; inset: calc(-1 * var(--drop)) -40px 0;
+    background: url('./cover/snow.svg') center top; opacity: .5; animation: fall 16s linear infinite;
+  }
+  #load::before { --drop: 300px; background-size: 360px 300px; animation: fall 21s -7s linear infinite; opacity: .42; }
+  @keyframes fall { 50% { transform: translate(32px, calc(var(--drop) / 2)); } to { transform: translate(0, var(--drop)); } }
+  .seal { width: min(12vh, 22vw, 124px); display: block; color: #ffda94; filter: drop-shadow(0 0 8px #ffd58740); }
+  #load .seal { margin-bottom: 3.5vh; }
+  #load .seal use { animation: glint 4s ease-in-out infinite alternate; }
+  @keyframes glint { from { opacity: .68; } to { opacity: 1; } }
+  .from { font-size: clamp(11px, min(3vw, 1.76vh), 18px); letter-spacing: .23em; padding-left: .23em; text-transform: uppercase; }
+  h1, #greet b { font: 400 min(14vw, 12.5vh, 144px)/.95 'Caslon Display', 'Caslon', Georgia, serif; letter-spacing: -.01em; text-shadow: 0 2px 12px #13243a55; }
+  h1 { margin: 3vh 0 6vh; }
+  #foot { display: grid; place-items: center; }
+  #foot > * { grid-area: 1/1; }
+  #bar { width: 100%; text-shadow: 0 1px 4px #10243a; background: linear-gradient(#fff6e357 0 0) bottom / 100% 2px no-repeat; }
+  #bar::after {
+    content: ''; display: block; height: 2px; margin-top: 12px; background: #ffe3ae;
+    transform: scaleX(var(--part, 0)); transform-origin: left; transition: transform .5s;
+  }
+  #bar.last::after { transition: transform 9s ease-out; }
+  #open {
+    display: flex; align-items: center; gap: 16px; padding: 0 1.6em; height: clamp(46px, 7vh, 64px);
+    font: inherit; background: #fff0ce; color: #132742; border: 1px solid #ffeac2; border-radius: 0;
+    cursor: pointer; touch-action: manipulation; opacity: 0; visibility: hidden;
+    transition: opacity .55s, background .3s;
+  }
+  #open svg { width: 1.4em; fill: none; stroke: currentColor; stroke-width: 1.25; transition: transform .3s; }
+  #open:hover { background: #fffaef; }
+  #open:hover svg { transform: translateX(4px); }
+  #open:focus-visible { outline: 1px solid #ffebbb; outline-offset: 4px; }
+  [data-ready] #open { opacity: 1; visibility: inherit; }
+  [data-ready] #bar { display: none; }
+  [data-open] #load { opacity: 0; transform: scale(1.4); visibility: hidden; pointer-events: none; }
+  [data-open] #load > * { opacity: 0; transition: opacity .32s; }
+  [data-open] #load::before, [data-open] #load::after, [data-open] #load .seal use { animation-play-state: paused; }
+  @media (max-aspect-ratio: 1/1) {
+    #load { background-image: url('./cover/portrait.webp'); background-size: auto 100%; }
+  }
+  @media (max-height: 450px) {
+    #load .seal { width: 9vh; margin-bottom: 2vh; }
+    h1 { margin: 2vh 0 4vh; }
+  }
+
+  /* The wide shot leaves the windows to the left of the tree, or the ceiling above it. */
+  #greet {
+    z-index: 4; padding-right: 51%; pointer-events: none;
+    background: radial-gradient(ellipse 34% 62% at 24.5% 47%, #0d0907cc, #0d090799 38%, #0d090740 70%, transparent); /* a shade under the words alone, the room keeps its colours */
+    opacity: 0; transition: opacity .6s;
+  }
+  #greet.on { opacity: 1; transition-duration: 1.6s; }
+  #greet .seal { width: min(8vh, 66px); }
+  #greet b { width: min-content; font-size: min(9.6vw, 14vh); line-height: 1.02; margin: 3vh 0 5vh; }
+  /* Whom it is for, when the link says so: a line of its own, a long name goes on two. */
+  #to { font: 400 min(4.6vw, 7.4vh)/1.12 'Caslon Display', 'Caslon', Georgia, serif; color: #ffda94; max-width: 9.4em; text-wrap: balance; text-shadow: 0 2px 12px #13243a55; }
+  #to:empty { display: none; }
+  #greet:has(#to:not(:empty)) b { margin-bottom: 2.4vh; }
+  #greet:has(#to:not(:empty)) b::after { content: ','; }
+  #to:not(:empty) + .from { margin-top: 4.6vh; }
+  #greet .from { color: #ffedca; text-shadow: 0 1px 4px #23130270; }
+  @media (aspect-ratio < 6/5) {
+    #greet { padding: 0 0 70dvh; background: linear-gradient(#201810d9, #39241aab 23%, transparent 35%); }
+    #greet b { width: auto; font-size: min(13.5vw, 8.2dvh); margin: 1.7dvh 0 2.5dvh; }
+    #greet .seal { width: 6vh; }
+    #greet:has(#to:not(:empty)) .seal { display: none; } /* the name takes its place above the star */
+    #greet:has(#to:not(:empty)) b { margin: 0 0 1dvh; }
+    #to { font-size: min(8.6vw, 5.2dvh); max-width: 10.4em; }
+    #to:not(:empty) + .from { margin-top: 2dvh; }
+  }
+  /* The stick under a walking finger: there only while it is held. */
+  #stick { position: fixed; left: 0; top: 0; width: 110px; height: 110px; margin: -55px 0 0 -55px; border: 1.7px solid #ffffffb0; border-radius: 50%; background: #0e162440; opacity: 0; transition: opacity .16s; pointer-events: none; }
+  #stick.on { opacity: 1; }
+  #stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #ffffffc8; transform: translate(var(--x, 0), var(--y, 0)); }
+  #stats { position: fixed; left: 8px; top: 8px; z-index: 10; margin: 0; padding: 6px 8px; font: 12px/1.35 monospace; color: #fff; background: #000a; white-space: pre-wrap; pointer-events: none; }
+  #hint {
+    position: fixed; z-index: 5; bottom: calc(clamp(16px, 4.4vh, 56px) + env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%); width: max-content; max-width: 94%;
+    display: flex; align-items: center; gap: .55em; color: #fff9ec;
+    font: 400 clamp(17px, min(4.65vw, 3vh), 26px)/1.32 'Caslon', Georgia, serif;
+    text-shadow: 0 1px 2px #180f09, 0 0 4px #170c05, 0 1px 9px #100907;
+    text-align: center; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .28s;
+  }
+  #hint.on { opacity: 1; }
+  #hint::before, #hint::after {
+    content: ''; flex: 0 0 min(4vw, 36px); height: 7px; background: #ffe1a2;
+    clip-path: polygon(0 45%, calc(100% - 7px) 40%, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, calc(100% - 7px) 60%, 0 55%);
+  }
+  #hint::after { transform: rotate(180deg); }
+  #hint.release { color: #ffe4a3; }
+  #hint.look { font-size: clamp(16px, 2.4vh, 21px); }
+  @media (min-aspect-ratio: 6/5) { #hint.look { left: 24.5%; max-width: 45%; bottom: 10%; } }
+  #guide {
+    position: fixed; z-index: 5; top: 0; left: 0; width: 72px; height: 72px;
+    display: grid; place-items: center; color: #ffebbc; filter: drop-shadow(0 1px 2px #1a0c03);
+    pointer-events: none; opacity: 0; transition: opacity .16s;
+  }
+  #guide.on { opacity: 1; }
+  .dial { position: absolute; inset: 0; fill: none; stroke: currentColor; }
+  .dial .ticks { stroke-width: 3; stroke-opacity: .77; }
+  .dial .track { stroke-opacity: .72; }
+  .dial .window, .dial .pull, .dial .hand { transform-origin: center; }
+  .dial .window { transform: rotate(calc(var(--start, 0) * 1turn - 90deg)); stroke: #ffcf79; stroke-width: 3.5; stroke-dasharray: var(--window, 0) 1; }
+  .dial .pull { transform: rotate(-90deg); stroke: white; stroke-width: 2; stroke-dasharray: var(--held, 0) 1; }
+  .dial .hand { transform: rotate(calc(var(--held, 0) * 1turn)); fill: white; stroke: #62441e; }
+  #guide kbd {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    background: #fff1d4; color: #33251b; box-shadow: inset 0 0 0 1px #ffe9bf, inset 0 0 0 2px #b38a4b;
+    font: 400 12px/1 'Caslon', Georgia, serif;
+  }
+  #guide kbd svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #guide.g-release kbd { background: #fff8e9; box-shadow: 0 0 12px #ffd584; color: #653f0b; }
+  #guide.g-release svg:not(.dial) { width: 37px; }
+  #guide.g-late { opacity: .6; }
+  #guide.g-dir::before, #guide.g-dir::after { content: ''; position: absolute; width: 8px; height: 8px; border: solid currentColor; border-width: 0 0 2px 2px; }
+  #guide.g-dir::before { left: 1px; transform: rotate(45deg); }
+  #guide.g-dir::after { right: 1px; transform: rotate(225deg); }
+  /* Less motion: the eye does not fly into the window. Snow and fades stay, a still card looks broken. */
+  @media (prefers-reduced-motion: reduce) { [data-open] #load { transform: none; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "../vendor/three/build/three.module.js",
+    "three/addons/": "../vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A decorated spruce in a salon on a winter evening. Drag to look, W A S D or arrows to walk, R to go back to the start. Help the little star to the top of the tree: hold Space and let go when the snowflake shines."></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="ray" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round">
+      <path d="M0 0V-92 M0-12L13-23 7-36 0-29 -7-36 -13-23Z M0-39L16-55 16-47 0-31 -16-47 -16-55Z
+        M0-63L12-75 M0-63L-12-75 M0-50L9-59 M0-50L-9-59 M0-74L5-82 0-94 -5-82Z
+        M-21-36L-12-40 0-23 12-40 21-36 M-10-17L-22-16 M10-17L22-16"/>
+      <circle cy="-70" r="2.7"/><circle cx="19" cy="-58" r="2"/><circle cx="-19" cy="-58" r="2"/>
+    </g>
+    <g id="flake">
+      <use href="#ray"/><use href="#ray" transform="rotate(60)"/><use href="#ray" transform="rotate(120)"/>
+      <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(240)"/><use href="#ray" transform="rotate(300)"/>
+    </g>
+  </defs>
+</svg>
+<div id="load">
+  <svg class="seal" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#flake"/></svg>
+  <h1>A Christmas Star</h1>
+  <div id="foot">
+    <div id="bar" role="progressbar" aria-label="Loading">Lighting the tree…</div>
+    <button id="open">Open the card<svg viewBox="0 0 30 16" aria-hidden="true"><path d="M0 8H28 M21 1L28 8 21 15"/></svg></button>
+  </div>
+</div>
+<div id="greet" role="status">
+  <svg class="seal" viewBox="-100 -100 200 200" aria-hidden="true"><use href="#flake"/></svg>
+  <b>Merry Christmas</b>
+  <em id="to"></em>
+  <span class="from">from Mykyta</span>
+</div>
+<script>
+  // `?to=code`: whom the card is for. The site knows the name by its number (publish/worker.js), so it is not to be read off the address; without one the greeting is for everyone.
+  {
+    const code = new URLSearchParams(location.search).get('to') || '';
+    if (/^[a-z0-9]+$/i.test(code)) fetch(`./to/${code}.txt`).then((r) => (r.ok ? r.text() : '')).then((name) => { document.getElementById('to').textContent = name.trim().slice(0, 60); }).catch(() => {});
+  }
+  // How many of the page's files have come; then the line creeps on while the first pictures are drawn.
+  const FILES = 58, line = document.getElementById('bar'), tick = setInterval(() => {
+    const part = performance.getEntriesByType('resource').length / FILES;
+    line.style.setProperty('--part', part < 1 ? 0.8 * part : 0.98);
+    if (part >= 1) line.className = 'last';
+    if (part >= 1 || 'ready' in document.body.dataset) clearInterval(tick);
+  }, 250);
+  // `?cold`: opens as if for the first time, with nothing kept from before: every file is asked for anew, every shader is a new one.
+  if (new URLSearchParams(location.search).has('cold')) {
+    const salt = (1e5 + Math.random() * 9e5).toFixed(3), P = WebGL2RenderingContext.prototype, { shaderSource } = P, get = window.fetch;
+    P.shaderSource = function (s, text) {
+      const end = text.lastIndexOf('}'), fragment = this.getShaderParameter(s, this.SHADER_TYPE) === this.FRAGMENT_SHADER;
+      shaderSource.call(this, s, text.slice(0, end) + (fragment ? `\nif (gl_FragCoord.x == -${salt}) discard;\n` : `\nif (gl_Position.x == ${salt}) gl_Position.x += 1.;\n`) + text.slice(end));
+    };
+    window.fetch = (what, how) => get(typeof what === 'string' && what.includes('assets/') ? `${what}?${salt}` : what, how);
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, v.includes('assets/') ? `${v}?${salt}` : v); } });
+  }
+  // What the page does on a machine that is not at hand: `?stats` shows it.
+  {
+    const box = new URLSearchParams(location.search).has('stats') && document.body.appendChild(Object.assign(document.createElement('pre'), { id: 'stats' }));
+    const beats = [], errors = [];
+    let ready = 0, drawn;
+    const bad = (what) => { if (errors.length < 8) errors.push(String(what).slice(0, 200)); };
+    addEventListener('error', (e) => bad(e.message || 'did not load: ' + (e.target.src || '')), true);
+    addEventListener('unhandledrejection', (e) => bad(e.reason?.message || e.reason));
+    document.getElementById('view').addEventListener('webglcontextlost', () => bad('the card gave up'));
+    const beat = (now) => { beats.push(now); requestAnimationFrame(beat); };
+    requestAnimationFrame(beat);
+    const files = () => performance.getEntriesByType('resource').length, alive = () => Math.round(performance.now() / 1000);
+    const start = () => { // seconds: each stage of the start, and what the files took
+      const got = performance.getEntriesByType('resource'), at = (t) => (t / 1000).toFixed(1);
+      return [...performance.getEntriesByType('mark').map((m) => `${m.name} ${at(m.startTime)}`), `last file ${at(Math.max(0, ...got.map((r) => r.responseEnd)))}`, `${(got.reduce((a, r) => a + r.transferSize, 0) / 2 ** 20).toFixed(1)} MB fetched`].join(', ');
+    };
+    setInterval(() => {
+      if (document.hidden) { beats.length = 0; return; }
+      const s = window.__strings?.getStats(), gaps = (s?.gaps ?? beats).splice(0).map((x, i, a) => x - a[i - 1]).slice(1);
+      const fps = gaps.length ? Math.round(1000 * gaps.length / gaps.reduce((a, b) => a + b, 0)) : 0, longest = Math.round(Math.max(0, ...gaps));
+      if (s) drawn = s.drawSize.join('x');
+      if (box) box.textContent = [ready ? `ready in ${ready} s: ${start()}` : `loading ${alive()} s, files ${files()}`,
+        `${fps} fps, longest ${longest} ms, screen ${beats.length}`,
+        s ? `step ${s.step}${s.half ? ' half' : ''}, ${drawn}, ${(s.mainTris / 1e6).toFixed(1)}+${(s.mirrorTris / 1e6).toFixed(1)} M` : '', ...errors.slice(-4)].filter(Boolean).join('\n');
+      beats.length = 0;
+      if (s && !ready) ready = +(performance.now() / 1000).toFixed(1);
+    }, 1000);
+  }
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
